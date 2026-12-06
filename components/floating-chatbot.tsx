@@ -48,11 +48,18 @@ export function FloatingChatbot({ searchContext, isOpen: externalIsOpen, onToggl
   useEffect(() => {
     // Load chat history from localStorage (simulate 3-day history)
     const savedMessages = localStorage.getItem("devhub-chat-history")
-    if (savedMessages) {
+    if (!savedMessages) return
+    try {
       const parsed = JSON.parse(savedMessages)
+      if (!Array.isArray(parsed)) {
+        localStorage.removeItem("devhub-chat-history")
+        return
+      }
       const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
-      const recentMessages = parsed.filter((msg: Message) => new Date(msg.timestamp) > threeDaysAgo)
+      const recentMessages = parsed.filter((msg: Message) => msg && msg.timestamp && new Date(msg.timestamp) > threeDaysAgo)
       setMessages(recentMessages)
+    } catch {
+      localStorage.removeItem("devhub-chat-history")
     }
   }, [])
 
